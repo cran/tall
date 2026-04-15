@@ -20,7 +20,7 @@ tallShot <- function(
     selector = NULL,
     cliprect = NULL,
     expand = NULL,
-    delay = 0.2,
+    delay = 0.3,
     zoom = 1,
     useragent = NULL,
     max_concurrent = getOption("tallShot.concurrent", default = 6),
@@ -88,7 +88,14 @@ tallShot <- function(
 
   args_all <- long_to_wide(args_all)
 
-  cm <- default_chromote_object()
+  if (!requireNamespace("chromote", quietly = TRUE)) {
+    stop(
+      "Package 'chromote' is required to export plots as PNG. ",
+      "Please install it with: install.packages('chromote')",
+      call. = FALSE
+    )
+  }
+  cm <- chromote::default_chromote_object()
 
   # A list of promises for the screenshots
   res <- lapply(

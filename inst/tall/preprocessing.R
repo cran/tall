@@ -3,14 +3,22 @@ preprocessingUI <- function() {
 
   tokpos <- tabItem(
     tabName = "tokPos",
+    fluidPage(
+      fluidRow(
+        column(
+          12,
+          h2(icon("spell-check"), strong("Tokenization & PoS Tagging"), style = "color: #4F7942; text-align: center; margin-bottom: 20px;")
+        )
+      )
+    ),
     tabsetPanel(
       type = "tabs",
       tabPanel(
-        "Annotated Text Table",
+        title = "Annotated Text Table", icon = icon("table"),
+        br(),
         fluidRow(
           column(
             8,
-            h3(strong("Tokenization & PoS Tagging"), align = "center"),
             br(),
             shinycssloaders::withSpinner(
               DT::DTOutput("tokPosTagData"),
@@ -87,10 +95,7 @@ preprocessingUI <- function() {
                               label = NULL,
                               style = "display:block; height: 37px; width: 37px; border-radius: 50%;
                                       border: 1px; margin-top: 15px;",
-                              icon = icon(
-                                name = "floppy-save",
-                                lib = "glyphicon"
-                              )
+                              icon = icon("floppy-disk")
                             ),
                             list(
                               inputId = "tokPosSave"
@@ -166,7 +171,8 @@ preprocessingUI <- function() {
         )
       ),
       tabPanel(
-        "Info & References",
+        title = "Info & References", icon = icon("circle-info"),
+        br(),
         fluidPage(
           fluidRow(
             column(1),
@@ -189,7 +195,7 @@ preprocessingUI <- function() {
       fluidRow(
         column(
           12,
-          h3(strong("Tagging Special Entities"), align = "center")
+          h2(icon("at"), strong("Tagging Special Entities"), style = "color: #4F7942; text-align: center; margin-bottom: 20px;")
         )
       )
     ),
@@ -201,7 +207,8 @@ preprocessingUI <- function() {
           type = "tabs",
           # Main tab with HTML-based entity cards
           tabPanel(
-            "Special Entities Overview",
+            title = "Special Entities Overview", icon = icon("table"),
+            br(),
             div(
               style = "padding: 20px;",
               # Custom HTML output for special entities cards
@@ -213,7 +220,8 @@ preprocessingUI <- function() {
           ),
           # Annotated text table tab (unchanged)
           tabPanel(
-            "Annotated Text Table",
+            title = "Annotated Text Table", icon = icon("table"),
+            br(),
             shinycssloaders::withSpinner(
               DT::DTOutput("posSpecialData"),
               color = getOption("spinner.color", default = "#4F7942")
@@ -221,7 +229,8 @@ preprocessingUI <- function() {
           ),
           # Info tab (unchanged)
           tabPanel(
-            "Info & References",
+            title = "Info & References", icon = icon("circle-info"),
+            br(),
             fluidPage(
               fluidRow(
                 column(1),
@@ -338,7 +347,7 @@ preprocessingUI <- function() {
       fluidRow(
         column(
           12,
-          h3(strong("Custom PoS List Loading and Merging"), align = "center")
+          h2(icon("list-check"), strong("Custom PoS List Loading and Merging"), style = "color: #4F7942; text-align: center; margin-bottom: 20px;")
         )
       ),
       br(),
@@ -349,14 +358,16 @@ preprocessingUI <- function() {
           tabsetPanel(
             type = "tabs",
             tabPanel(
-              "Pos Tagging with Custom List",
+              title = "Pos Tagging with Custom List", icon = icon("table"),
+              br(),
               shinycssloaders::withSpinner(
                 DT::DTOutput("customPosTagData"),
                 color = getOption("spinner.color", default = "#4F7942")
               )
             ),
             tabPanel(
-              "Info & References",
+              title = "Info & References", icon = icon("circle-info"),
+              br(),
               fluidPage(
                 fluidRow(
                   column(1),
@@ -389,7 +400,7 @@ preprocessingUI <- function() {
               helpText(h5(
                 "Please ensure that the Custom PoS List is formatted as an Excel file with two columns.
                                        In the first column include the list of terms.
-                                       In the second column provide the corresponding list of PoS associated with each term."
+                                       In the second column provide any custom PoS tag (e.g., METHOD, TO_REMOVE, APPLICATION, SETTING, etc.) or standard PoS tags (NOUN, VERB, ADJ, etc.)."
               )),
               fileInput(
                 "custom_lists",
@@ -399,6 +410,26 @@ preprocessingUI <- function() {
                   ".csv",
                   ".xls",
                   ".xlsx"
+                )
+              ),
+              hr(),
+              # Download buttons section
+              fluidRow(
+                column(
+                  6,
+                  downloadButton(
+                    "downloadCustomTermTemplate",
+                    "Template",
+                    style = "width: 100%; margin-bottom: 10px; background-color: #6CC283; border-color: #4F7942;color: #ffffff;"
+                  )
+                ),
+                column(
+                  6,
+                  downloadButton(
+                    "downloadCustomTermVocabulary",
+                    "Vocabulary",
+                    style = "width: 100%; margin-bottom: 10px; background-color: #6CC283; border-color: #4F7942;color: #ffffff;"
+                  )
                 )
               ),
               hr(),
@@ -480,7 +511,7 @@ preprocessingUI <- function() {
       fluidRow(
         column(
           12,
-          h3(strong("Synonyms Merging"), align = "center")
+          h2(icon("right-left"), strong("Synonyms Merging"), style = "color: #4F7942; text-align: center; margin-bottom: 20px;")
         )
       ),
       br(),
@@ -491,21 +522,24 @@ preprocessingUI <- function() {
           tabsetPanel(
             type = "tabs",
             tabPanel(
-              "Processed Data with Synonyms",
+              title = "Processed Data with Synonyms", icon = icon("table"),
+              br(),
               shinycssloaders::withSpinner(
                 DT::DTOutput("synonymsProcessedData"),
                 color = getOption("spinner.color", default = "#4F7942")
               )
             ),
             tabPanel(
-              "Synonyms List Preview",
+              title = "Synonyms List Preview", icon = icon("list"),
+              br(),
               shinycssloaders::withSpinner(
                 DT::DTOutput("synonymsListPreview"),
                 color = getOption("spinner.color", default = "#4F7942")
               )
             ),
             tabPanel(
-              "Info & Instructions",
+              title = "Info & Instructions", icon = icon("circle-info"),
+              br(),
               fluidPage(
                 fluidRow(
                   column(1),
@@ -646,7 +680,7 @@ preprocessingUI <- function() {
       fluidRow(
         column(
           12,
-          h3(strong("Multi-Word Creation"), align = "center")
+          h2(icon("link"), strong("Multi-Word Creation"), style = "color: #4F7942; text-align: center; margin-bottom: 20px;")
         )
       ),
       br(),
@@ -657,21 +691,24 @@ preprocessingUI <- function() {
           tabsetPanel(
             type = "tabs",
             tabPanel(
-              "Multi-Word List",
+              title = "Multi-Word List", icon = icon("list"),
+              br(),
               shinycssloaders::withSpinner(
                 DT::DTOutput("multiwordList"),
                 color = getOption("spinner.color", default = "#4F7942")
               )
             ),
             tabPanel(
-              "Annotated Text including Multi-Word",
+              title = "Annotated Text including Multi-Word", icon = icon("table"),
+              br(),
               shinycssloaders::withSpinner(
                 DT::DTOutput("multiwordData"),
                 color = getOption("spinner.color", default = "#4F7942")
               )
             ),
             tabPanel(
-              "Info & References",
+              title = "Info & References", icon = icon("circle-info"),
+              br(),
               fluidPage(
                 fluidRow(
                   column(1),
@@ -710,26 +747,41 @@ preprocessingUI <- function() {
                     "MWmethod",
                     "Relevant Collocation Algorithm",
                     choices = c(
+                      "Dependency Parsing (NP)" = "dep",
                       "Rake" = "rake",
                       "Pointwise Mutual Information" = "pmi",
                       "Mutual Dependency" = "md",
                       "Log-Frequency Biased Mutual Dependency" = "lfmd",
                       "Absorption Index (IS)" = "is"
                     ),
-                    selected = "rake"
+                    selected = "dep"
                   )
                 )
               ),
               fluidRow(
                 column(
                   6,
-                  numericInput(
-                    inputId = "ngram_max",
-                    label = "Ngrams",
-                    min = 2,
-                    max = 10,
-                    value = 4,
-                    step = 1
+                  conditionalPanel(
+                    'input.MWmethod == "dep"',
+                    numericInput(
+                      inputId = "ngram_max_dep",
+                      label = "Max Phrase Length",
+                      min = 2,
+                      max = 10,
+                      value = 5,
+                      step = 1
+                    )
+                  ),
+                  conditionalPanel(
+                    'input.MWmethod != "dep"',
+                    numericInput(
+                      inputId = "ngram_max",
+                      label = "Ngrams",
+                      min = 2,
+                      max = 10,
+                      value = 4,
+                      step = 1
+                    )
                   )
                 ),
                 column(
@@ -745,7 +797,18 @@ preprocessingUI <- function() {
                 )
               ),
               conditionalPanel(
-                'input.MWmethod != "is"',
+                'input.MWmethod == "dep"',
+                div(
+                  style = "padding: 10px; background-color: #e3f2fd; border-left: 4px solid #2196F3; border-radius: 4px; margin-bottom: 10px;",
+                  icon("info-circle", style = "color: #1976d2;"),
+                  span(
+                    " Noun phrases are extracted from the syntactic dependency tree. PoS tag selection is not required.",
+                    style = "color: #1976d2; font-size: 12px;"
+                  )
+                )
+              ),
+              conditionalPanel(
+                'input.MWmethod != "dep" && input.MWmethod != "is"',
                 fluidRow(
                   column(
                     12,
@@ -762,12 +825,15 @@ preprocessingUI <- function() {
                   ),
                 )
               ),
-              fluidRow(
-                column(
-                  12,
-                  div(
-                    class = "multicol",
-                    uiOutput("multiwordPosSel")
+              conditionalPanel(
+                'input.MWmethod != "dep"',
+                fluidRow(
+                  column(
+                    12,
+                    div(
+                      class = "multicol",
+                      uiOutput("multiwordPosSel")
+                    )
                   )
                 )
               ),
@@ -848,7 +914,7 @@ preprocessingUI <- function() {
       fluidRow(
         column(
           12,
-          h3(strong("Multi-Word Creation by a List"), align = "center")
+          h2(icon("list-ul"), strong("Multi-Word Creation by a List"), style = "color: #4F7942; text-align: center; margin-bottom: 20px;")
         )
       ),
       br(),
@@ -859,21 +925,24 @@ preprocessingUI <- function() {
           tabsetPanel(
             type = "tabs",
             tabPanel(
-              "Multi-Word List",
+              title = "Multi-Word List", icon = icon("list"),
+              br(),
               shinycssloaders::withSpinner(
                 DT::DTOutput("multiwordList2"),
                 color = getOption("spinner.color", default = "#4F7942")
               )
             ),
             tabPanel(
-              "Annotated Text including Multi-Word",
+              title = "Annotated Text including Multi-Word", icon = icon("table"),
+              br(),
               shinycssloaders::withSpinner(
                 DT::DTOutput("multiwordData2"),
                 color = getOption("spinner.color", default = "#4F7942")
               )
             ),
             tabPanel(
-              "Info & References",
+              title = "Info & References", icon = icon("circle-info"),
+              br(),
               fluidPage(
                 fluidRow(
                   column(1),
@@ -916,6 +985,26 @@ preprocessingUI <- function() {
                   )
                 )
               )),
+              hr(),
+              # Download buttons section
+              fluidRow(
+                column(
+                  6,
+                  downloadButton(
+                    "downloadMultiwordTemplate",
+                    "Template",
+                    style = "width: 100%; margin-bottom: 10px; background-color: #6CC283; border-color: #4F7942;color: #ffffff;"
+                  )
+                ),
+                column(
+                  6,
+                  downloadButton(
+                    "downloadMultiwordVocabulary",
+                    "Vocabulary",
+                    style = "width: 100%; margin-bottom: 10px; background-color: #6CC283; border-color: #4F7942;color: #ffffff;"
+                  )
+                )
+              ),
               hr(),
               div(
                 fluidRow(
@@ -990,20 +1079,22 @@ preprocessingUI <- function() {
       fluidRow(
         column(
           8,
-          h3(strong("PoS Tag Selection"), align = "center"),
+          h2(icon("filter"), strong("PoS Tag Selection"), style = "color: #4F7942; text-align: center; margin-bottom: 20px;"),
           br(),
           br(),
           tabsetPanel(
             type = "tabs",
             tabPanel(
-              "Annotated Text",
+              title = "Annotated Text", icon = icon("table"),
+              br(),
               shinycssloaders::withSpinner(
                 DT::DTOutput("posTagSelectData"),
                 color = getOption("spinner.color", default = "#4F7942")
               )
             ),
             tabPanel(
-              "Info & References",
+              title = "Info & References", icon = icon("circle-info"),
+              br(),
               fluidPage(
                 fluidRow(
                   column(1),
@@ -1962,17 +2053,46 @@ preprocessingServer <- function(input, output, session, values, statsValues) {
     handlerExpr = {
       file <- input$custom_lists
       req(file$datapath[1])
-      custom_lists <- lapply(file$datapath, function(x) {
-        x <- read_excel(x) %>% select(c(1, 2))
-        names(x) <- c(values$generalTerm, "upos")
-        return(x)
-      })
-      custom_lists <- do.call(rbind, custom_lists)
+      custom_lists <- tryCatch(
+        {
+          parts <- lapply(file$datapath, function(x) {
+            df <- read_excel(x)
+            if (ncol(df) < 2) {
+              stop("needs_two_cols")
+            }
+            df <- df %>% select(c(1, 2))
+            names(df) <- c(values$generalTerm, "upos")
+            df
+          })
+          do.call(rbind, parts)
+        },
+        error = function(e) e
+      )
+      if (inherits(custom_lists, "error")) {
+        shinyWidgets::sendSweetAlert(
+          session = session,
+          title = "Invalid file",
+          text = "The uploaded file must have at least two columns: term and POS tag. Please download and use the Custom POS List template (not the Multi-Word template).",
+          type = "error"
+        )
+        return()
+      }
       values$custom_lists <- custom_lists
+
+      term_label <- if (identical(values$generalTerm, "lemma")) "Lemma" else "Token"
+      preview_df <- custom_lists
+      names(preview_df) <- c(term_label, "Part of Speech")
+      preview_html <- HTML(paste0(
+        "<div style='max-height:400px; overflow:auto;'>",
+        paste(capture.output(print(
+          knitr::kable(preview_df, format = "html", table.attr = "class='table table-striped table-sm' style='width:100%'")
+        )), collapse = "\n"),
+        "</div>"
+      ))
 
       show_alert(
         title = "Custom List",
-        text = DTOutput("customListData"),
+        text = preview_html,
         type = NULL,
         width = "80%",
         closeOnEsc = TRUE,
@@ -2034,41 +2154,15 @@ preprocessingServer <- function(input, output, session, values, statsValues) {
   })
 
   output$customListData <- DT::renderDT(server = FALSE, {
-    # customListMerging()
-
-    switch(
-      values$generalTerm,
-      lemma = {
-        if (is.null(values$custom_lists)) {
-          DTdf <- DTformat(data.frame(Lemma = NULL, POSTag = NULL))
-        } else {
-          DTdf <- DTformat(
-            values$custom_lists %>%
-              rename(
-                Lemma = lemma,
-                "Part of Speech" = upos
-              ),
-            col_to_remove = values$generalTerm
-          )
-        }
-      },
-      token = {
-        if (is.null(values$custom_lists)) {
-          DTdf <- DTformat(data.frame(Token = NULL, POSTag = NULL))
-        } else {
-          DTdf <- DTformat(
-            values$custom_lists %>%
-              rename(
-                Token = token,
-                "Part of Speech" = upos
-              ),
-            col_to_remove = values$generalTerm
-          )
-        }
-      }
-    )
-    DTdf
+    term_label <- if (identical(values$generalTerm, "lemma")) "Lemma" else "Token"
+    if (is.null(values$custom_lists) || !is.data.frame(values$custom_lists) || ncol(values$custom_lists) < 2) {
+      return(DTformat(setNames(data.frame(a = character(), b = character()), c(term_label, "Part of Speech"))))
+    }
+    df_preview <- values$custom_lists[, 1:2, drop = FALSE]
+    names(df_preview) <- c(term_label, "Part of Speech")
+    DTformat(df_preview, col_to_remove = values$generalTerm)
   })
+  outputOptions(output, "customListData", suspendWhenHidden = FALSE)
 
   observeEvent(
     eventExpr = {
@@ -2411,12 +2505,140 @@ preprocessingServer <- function(input, output, session, values, statsValues) {
       )
 
       # Write to Excel file with two sheets
-      writexl::write_xlsx(
+      openxlsx::write.xlsx(
         list(
           Vocabulary = vocabulary,
           Summary = summary_df
         ),
-        path = file
+        file = file
+      )
+    }
+  )
+
+  ## Download Custom Term Template -----
+  output$downloadCustomTermTemplate <- downloadHandler(
+    filename = function() {
+      paste0("custom_term_template_", Sys.Date(), ".xlsx")
+    },
+    content = function(file) {
+      template_df <- data.frame(
+        term = c("artificial intelligence", "deep learning", "preprocess", "dataset", "remove", ""),
+        upos = c("METHOD", "METHOD", "DATA_HANDLING", "DATA_HANDLING", "TO_REMOVE", ""),
+        stringsAsFactors = FALSE
+      )
+
+      instructions_df <- data.frame(
+        Instructions = c(
+          "HOW TO USE THIS TEMPLATE:",
+          "",
+          "1. Column 'term': Enter the term to tag",
+          "2. Column 'upos': Enter any custom PoS tag you need for your analysis",
+          "",
+          "You can use ANY custom tag, for example:",
+          "- Standard PoS tags: NOUN, VERB, ADJ, ADV, PROPN, etc.",
+          "- Custom category tags: METHOD, APPLICATION, SETTING, DATA_HANDLING, etc.",
+          "- Filtering tags: TO_REMOVE, IGNORE, STOPWORD, etc.",
+          "",
+          "IMPORTANT:",
+          "- Matching is case-insensitive",
+          "- Empty cells are ignored",
+          "- Custom tags will appear in the PoS selection menus throughout the app"
+        )
+      )
+
+      openxlsx::write.xlsx(
+        list(
+          Template = template_df,
+          Instructions = instructions_df
+        ),
+        file = file
+      )
+    }
+  )
+
+  ## Download Custom Term Vocabulary -----
+  output$downloadCustomTermVocabulary <- downloadHandler(
+    filename = function() {
+      paste0("vocabulary_custom_term_", values$generalTerm, "_", Sys.Date(), ".xlsx")
+    },
+    content = function(file) {
+      req(values$dfTag)
+
+      term_col <- values$generalTerm
+
+      vocabulary <- values$dfTag %>%
+        group_by(!!sym(term_col), upos) %>%
+        summarise(frequency = n(), .groups = "drop") %>%
+        arrange(desc(frequency)) %>%
+        rename(
+          term = !!sym(term_col),
+          pos_tag = upos
+        )
+
+      openxlsx::write.xlsx(
+        list(Vocabulary = vocabulary),
+        file = file
+      )
+    }
+  )
+
+  ## Download Multi-Word Template -----
+  output$downloadMultiwordTemplate <- downloadHandler(
+    filename = function() {
+      paste0("multiword_template_", Sys.Date(), ".xlsx")
+    },
+    content = function(file) {
+      template_df <- data.frame(
+        multiword = c("machine learning", "artificial intelligence", ""),
+        stringsAsFactors = FALSE
+      )
+
+      instructions_df <- data.frame(
+        Instructions = c(
+          "HOW TO USE THIS TEMPLATE:",
+          "",
+          "1. Column 'multiword': Enter one multi-word per row",
+          "2. Each term in the multi-word must be separated by a single whitespace",
+          "",
+          "EXAMPLE:",
+          "machine learning",
+          "artificial intelligence",
+          "deep learning"
+        )
+      )
+
+      openxlsx::write.xlsx(
+        list(
+          Template = template_df,
+          Instructions = instructions_df
+        ),
+        file = file
+      )
+    }
+  )
+
+  ## Download Multi-Word Vocabulary -----
+  output$downloadMultiwordVocabulary <- downloadHandler(
+    filename = function() {
+      paste0("vocabulary_multiword_", values$generalTerm, "_", Sys.Date(), ".xlsx")
+    },
+    content = function(file) {
+      req(values$dfTag)
+
+      term_col <- values$generalTerm
+
+      vocabulary <- values$dfTag %>%
+        group_by(!!sym(term_col), upos) %>%
+        summarise(frequency = n(), .groups = "drop") %>%
+        arrange(desc(frequency)) %>%
+        rename(
+          term = !!sym(term_col),
+          pos_tag = upos
+        )
+
+      openxlsx::write.xlsx(
+        list(Vocabulary = vocabulary),
+        file = file
       )
     }
   )
@@ -2468,16 +2690,22 @@ preprocessingServer <- function(input, output, session, values, statsValues) {
 
       values$dfTag <- rakeReset(values$dfTag) ## reset previous multiword creation steps
 
-      values$posMwSel <- gsub(
-        ":",
-        "",
-        gsub(":.*", "", input$multiwordPosSelGroup)
-      )
+      if (input$MWmethod == "dep") {
+        values$posMwSel <- c("NOUN", "PROPN", "ADJ")
+      } else {
+        values$posMwSel <- gsub(
+          ":",
+          "",
+          gsub(":.*", "", input$multiwordPosSelGroup)
+        )
+      }
+
+      ngram_max_val <- if (input$MWmethod == "dep") input$ngram_max_dep else input$ngram_max
 
       values$rakeResults <- rake(
         values$dfTag,
         group = "doc_id",
-        ngram_max = input$ngram_max,
+        ngram_max = ngram_max_val,
         relevant = values$posMwSel,
         freq.min = input$freq_minMW,
         term = values$generalTerm,

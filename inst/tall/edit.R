@@ -9,7 +9,7 @@ editUI <- function() {
       fluidRow(
         column(
           12,
-          h3(strong("Split Corpus"), align = "center"),
+          h2(icon("scissors"), strong("Split Corpus"), style = "color: #4F7942; text-align: center; margin-bottom: 20px;"),
           br(),
         )
       )
@@ -17,7 +17,9 @@ editUI <- function() {
     tabsetPanel(
       type = "tabs",
       tabPanel(
-        "Split Results",
+        title = "Split Results",
+        icon = icon("table"),
+        br(),
         fluidPage(
           fluidRow(
             column(
@@ -94,10 +96,7 @@ editUI <- function() {
                               label = NULL,
                               style = "display:block; height: 37px; width: 37px; border-radius: 50%;
                                       border: 1px; margin-top: 16px;",
-                              icon = icon(
-                                name = "floppy-save",
-                                lib = "glyphicon"
-                              ),
+                              icon = icon("floppy-disk"),
                               inputId = "splitTextSave"
                             ))
                           )
@@ -113,7 +112,9 @@ editUI <- function() {
         )
       ),
       tabPanel(
-        "Info & References",
+        title = "Info & References",
+        icon = icon("circle-info"),
+        br(),
         fluidPage(
           fluidRow(
             column(1),
@@ -137,7 +138,7 @@ editUI <- function() {
       fluidRow(
         column(
           12,
-          h3(strong("Random Selection"), align = "center"),
+          h2(icon("shuffle"), strong("Random Selection"), style = "color: #4F7942; text-align: center; margin-bottom: 20px;"),
           br(),
         )
       )
@@ -145,7 +146,9 @@ editUI <- function() {
     tabsetPanel(
       type = "tabs",
       tabPanel(
-        "Random Selection",
+        title = "Random Selection",
+        icon = icon("table"),
+        br(),
         fluidPage(
           fluidRow(
             column(
@@ -219,10 +222,7 @@ editUI <- function() {
                             label = NULL,
                             style = "display:block; height: 37px; width: 37px; border-radius: 50%;
                                                           border: 1px; margin-top: 16px;",
-                            icon = icon(
-                              name = "floppy-save",
-                              lib = "glyphicon"
-                            ),
+                            icon = icon("floppy-disk"),
                             inputId = "randomTextSave"
                           ))
                         )
@@ -236,7 +236,9 @@ editUI <- function() {
         )
       ),
       tabPanel(
-        "Info & References",
+        title = "Info & References",
+        icon = icon("circle-info"),
+        br(),
         fluidPage(
           fluidRow(
             column(1),
@@ -260,7 +262,7 @@ editUI <- function() {
       fluidRow(
         column(
           12,
-          h3(strong("External Information"), align = "center"),
+          h2(icon("table-columns"), strong("External Information"), style = "color: #4F7942; text-align: center; margin-bottom: 20px;"),
           br(),
         )
       )
@@ -268,7 +270,9 @@ editUI <- function() {
     tabsetPanel(
       type = "tabs",
       tabPanel(
-        "Corpus with External Information",
+        title = "Corpus with External Information",
+        icon = icon("table"),
+        br(),
         fluidPage(
           fluidRow(
             column(
@@ -367,10 +371,7 @@ editUI <- function() {
                                 label = NULL,
                                 style = "display:block; height: 37px; width: 37px; border-radius: 50%;
                                       border: 1px; margin-top: 16px;",
-                                icon = icon(
-                                  name = "floppy-save",
-                                  lib = "glyphicon"
-                                )
+                                icon = icon("floppy-disk")
                               ),
                               list(
                                 inputId = "extInfoSave"
@@ -390,7 +391,9 @@ editUI <- function() {
         )
       ),
       tabPanel(
-        "Info & References",
+        title = "Info & References",
+        icon = icon("circle-info"),
+        br(),
         fluidPage(
           fluidRow(
             column(1),
@@ -507,6 +510,7 @@ editServer <- function(input, output, session, values, statsValues) {
   })
 
   randomTextFunc <- eventReactive(input$randomTextRun, {
+    set.seed(values$random_seed)
     values$txt <- samplingText(
       values$txt,
       n = as.numeric(round((input$sampleSize / 100) * nrow(values$txt)), 0)

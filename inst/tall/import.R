@@ -8,9 +8,9 @@ importUI <- function() {
           12,
           div(
             h2(
-              icon("file-text", lib = "glyphicon"),
+              icon("file-lines"),
               strong("Import Texts"),
-              style = "color: #4F7942; text-align: center; margin-bottom: 30px;"
+              style = "color: #4F7942; text-align: center; margin-bottom: 20px;"
             )
           )
         )
@@ -20,7 +20,9 @@ importUI <- function() {
         tabsetPanel(
           type = "tabs",
           tabPanel(
-            "Corpus",
+            title = "Corpus",
+            icon = icon("database"),
+            br(),
             fluidRow(
               # Main Content Area - Data Table
               column(
@@ -48,7 +50,7 @@ importUI <- function() {
                     div(
                       class = "box-header with-border",
                       h4(
-                        icon("upload", lib = "glyphicon"),
+                        icon("upload"),
                         strong("Import Controls"),
                         style = "margin: 0; color: #4F7942;"
                       )
@@ -88,8 +90,7 @@ importUI <- function() {
                                     inputId = "collection.save",
                                     label = NULL,
                                     icon = icon(
-                                      "download-alt",
-                                      lib = "glyphicon"
+                                      "download"
                                     ),
                                     style = "display: block; height: 45px; width: 45px;
                                          border-radius: 50%; border: 2px solid #4F7942;
@@ -134,7 +135,9 @@ importUI <- function() {
             )
           ),
           tabPanel(
-            "Info & References",
+            title = "Info & References",
+            icon = icon("circle-info"),
+            br(),
             fluidPage(
               fluidRow(
                 column(
@@ -175,7 +178,7 @@ importServer <- function(input, output, session, values, statsValues) {
       label = NULL,
       style = "margin-top: -8px; font-size: 8px; border-radius:2%",
       # style ="display:block; height: 37px; width: 37px; border-radius: 50%; border: 3px; margin-top: 15px",
-      icon = icon(name = "refresh", lib = "glyphicon")
+      icon = icon("arrows-rotate")
     )
     do.call(
       "actionButton",
@@ -221,24 +224,56 @@ importServer <- function(input, output, session, values, statsValues) {
     copy_to_clipboard(content)
   })
 
-  # ## observe Gemini Save button
-  observeEvent(input$save_btn, {
-    filename <- paste0(values$wdTall, "/TallAI_", input$sidebarmenu, ".txt")
-    txtOutput <- geminiSave(values, input$sidebarmenu)
-    readr::write_lines(txtOutput, file = filename)
-  })
+  ## TALL AI Save button (browser download)
+  output$save_btn <- downloadHandler(
+    filename = function() {
+      paste0("TallAI_", input$sidebarmenu, "_", format(Sys.time(), "%Y-%m-%d_%H-%M-%S"), ".txt")
+    },
+    content = function(file) {
+      txtOutput <- geminiSave(values, input$sidebarmenu)
+      readr::write_lines(txtOutput, file = file)
+    }
+  )
 
-  ## observe gemini generate button
+  ## observe gemini generate button (async)
   observeEvent(input$gemini_btn, {
     values$gemini_additional <- input$gemini_additional ## additional info to Gemini prompt
     values <- geminiWaitingMessage(values, input$sidebarmenu)
-    values <- geminiGenerate(
-      values,
-      input$sidebarmenu,
-      values$gemini_additional,
-      values$gemini_model_parameters,
-      input
+
+    # Sync: prepare images and prompt
+    prep <- geminiPrepare(
+      values, input$sidebarmenu, values$gemini_additional,
+      values$gemini_model_parameters, input
     )
+
+    if (!is.null(prep$error)) {
+      values[[prep$field]] <- prep$error
+      return()
+    }
+
+    # Snapshot for the future worker
+    image <- prep$image
+    prompt <- prep$prompt
+    model <- prep$model
+    outputSize <- prep$outputSize
+    api_key <- prep$api_key
+    field <- prep$field
+
+    # Async: only the API call runs in background
+    promises::future_promise({
+      gemini_ai(
+        image = image, prompt = prompt, model = model,
+        outputSize = outputSize, api_key = api_key
+      )
+    }, seed = TRUE) %...>%
+      (function(result) {
+        values[[field]] <- result
+      }) %...!%
+      (function(err) {
+        values[[field]] <- paste("\u26a0\ufe0f Error:", conditionMessage(err))
+      })
+
+    NULL # Don't block the observer
   })
 
   ### IMPORT ----
@@ -406,7 +441,7 @@ importServer <- function(input, output, session, values, statsValues) {
             actionButton(
               inputId = "runImport",
               label = div(
-                icon(name = "play", lib = "glyphicon"),
+                icon("play"),
                 strong("START")
               ),
               icon = NULL,
@@ -432,7 +467,7 @@ importServer <- function(input, output, session, values, statsValues) {
           actionButton(
             inputId = "applyCorpusDescription",
             label = div(
-              icon(name = "check", lib = "glyphicon"),
+              icon("check"),
               strong("Update")
             ),
             icon = NULL,
@@ -453,7 +488,7 @@ importServer <- function(input, output, session, values, statsValues) {
           actionButton(
             inputId = "runReset2",
             label = div(
-              icon(name = "refresh", lib = "glyphicon"),
+              icon("arrows-rotate"),
               strong("RESET")
             ),
             icon = NULL,
@@ -735,7 +770,7 @@ importServer <- function(input, output, session, values, statsValues) {
           actionButton(
             inputId = "biblioRun",
             label = div(
-              icon(name = "play", lib = "glyphicon"),
+              icon("play"),
               strong("Apply")
             ),
             icon = NULL,
@@ -856,7 +891,7 @@ importServer <- function(input, output, session, values, statsValues) {
         tagList(
           actionButton(
             label = tagList(
-              icon("th-list", lib = "glyphicon"),
+              icon("table-list"),
               " Custom Lists"
             ),
             inputId = "modalCustomLists",
@@ -869,7 +904,7 @@ importServer <- function(input, output, session, values, statsValues) {
                    margin-right: 10px;"
           ),
           actionButton(
-            label = tagList(icon("remove", lib = "glyphicon"), " Close"),
+            label = tagList(icon("xmark"), " Close"),
             inputId = "closeModalCustomLists",
             style = "background-color: #6c757d;
                    color: white;
@@ -1004,7 +1039,6 @@ importServer <- function(input, output, session, values, statsValues) {
           style = "display: flex; align-items: center; margin-bottom: 10px;",
           icon(
             "globe",
-            lib = "glyphicon",
             style = "font-size: 20px; color: #17a2b8; margin-right: 10px;"
           ),
           h4(strong("Language Settings"), style = "margin: 0; color: #2c3e50;")
@@ -1058,8 +1092,7 @@ importServer <- function(input, output, session, values, statsValues) {
         div(
           style = "display: flex; align-items: center; margin-bottom: 10px;",
           icon(
-            "info-sign",
-            lib = "glyphicon",
+            "circle-info",
             style = "font-size: 20px; color: #6c757d; margin-right: 10px;"
           ),
           h4(strong("Corpus Description"), style = "margin: 0; color: #2c3e50;")
@@ -1080,7 +1113,6 @@ importServer <- function(input, output, session, values, statsValues) {
           style = "display: flex; align-items: center; margin-bottom: 10px;",
           icon(
             "tags",
-            lib = "glyphicon",
             style = "font-size: 20px; color: #f39c12; margin-right: 10px;"
           ),
           h4(
@@ -1096,7 +1128,7 @@ importServer <- function(input, output, session, values, statsValues) {
             style = "padding: 10px;",
             div(
               style = "color: #6c757d; font-size: 12px; font-weight: 600; text-transform: uppercase; margin-bottom: 8px;",
-              icon("star", lib = "glyphicon", style = "margin-right: 5px;"),
+              icon("star", style = "margin-right: 5px;"),
               "Special Entities"
             ),
             span(
@@ -1119,7 +1151,7 @@ importServer <- function(input, output, session, values, statsValues) {
             style = "padding: 10px;",
             div(
               style = "color: #6c757d; font-size: 12px; font-weight: 600; text-transform: uppercase; margin-bottom: 8px;",
-              icon("link", lib = "glyphicon", style = "margin-right: 5px;"),
+              icon("link", style = "margin-right: 5px;"),
               "Multi-Words"
             ),
             span(
@@ -1145,7 +1177,7 @@ importServer <- function(input, output, session, values, statsValues) {
             style = "padding: 10px;",
             div(
               style = "color: #6c757d; font-size: 12px; font-weight: 600; text-transform: uppercase; margin-bottom: 8px;",
-              icon("list", lib = "glyphicon", style = "margin-right: 5px;"),
+              icon("list", style = "margin-right: 5px;"),
               "Custom Word List"
             ),
             span(
@@ -1168,7 +1200,7 @@ importServer <- function(input, output, session, values, statsValues) {
             style = "padding: 10px;",
             div(
               style = "color: #6c757d; font-size: 12px; font-weight: 600; text-transform: uppercase; margin-bottom: 8px;",
-              icon("flag", lib = "glyphicon", style = "margin-right: 5px;"),
+              icon("flag", style = "margin-right: 5px;"),
               "Last Preprocessing Step"
             ),
             span(
@@ -1249,6 +1281,26 @@ importServer <- function(input, output, session, values, statsValues) {
   observeEvent(input$importTextBack, {
     values$txt <- values$txt %>%
       mutate(doc_selected = TRUE)
+
+    output$dataImported <- DT::renderDT({
+      req(values$txt)
+      if (nrow(values$txt) > 0) {
+        col_names <- c("doc_selected", "text_original")
+        DTformat(
+          values$txt %>%
+            dplyr::filter(doc_selected) %>%
+            mutate(across(any_of("text"), ~ paste0(substr(., 1, 500), "..."))) %>%
+            select(doc_id, any_of("text"), everything()) %>%
+            select(!any_of(col_names)),
+          left = 3,
+          nrow = 5,
+          filter = "none",
+          button = TRUE,
+          delete = TRUE,
+          escape = FALSE
+        )
+      }
+    })
   })
 
   output$infoGroups <- renderUI({
