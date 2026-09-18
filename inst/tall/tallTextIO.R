@@ -206,8 +206,14 @@ read_files <- function(
       for (i in seq_len(length(file))) {
         # listdf[[i]] <- readtext::readtext(file[i], fill=TRUE, text_field="text", quote='"') %>%
         #   mutate(doc_id = doc_id[i])
+        ## `.env$` is load-bearing: `doc_id` here is the vector of UPLOADED FILE
+        ## NAMES set above, but mutate() resolves names in the data mask first,
+        ## and the documented corpus format has a `doc_id` COLUMN. Without the
+        ## pronoun the name binds to that column and `filename` gets its i-th
+        ## cell instead of the file name -- silently, and only for the sheets
+        ## that carry the documented format.
         listdf[[i]] <- read_delim(file[i], delim = line_sep, quote = '"') %>%
-          mutate(filename = doc_id[i])
+          mutate(filename = .env$doc_id[i])
       }
 
       df <- do.call(rbind, listdf)
@@ -217,8 +223,10 @@ read_files <- function(
       for (i in seq_len(length(file))) {
         # listdf[[i]] <- readtext::readtext(file[i], fill=TRUE, text_field="text", quote='"') %>%
         #   mutate(doc_id = doc_id[i])
+        ## `.env$`: see the csv branch above -- a sheet with a `doc_id` column
+        ## shadows the file-name vector inside mutate().
         listdf[[i]] <- readxl::read_excel(file[i], col_types = "text") %>%
-          mutate(filename = doc_id[i])
+          mutate(filename = .env$doc_id[i])
       }
       df <- do.call(rbind, listdf)
     },
@@ -710,7 +718,14 @@ wikiSearch <- function(term, n = 10) {
     "&prop=extracts&exintro&explaintext&exlimit=max&format=json&gsrsearch="
   )
 
-  term <- gsub("–", " ", gsub("\\s", "_", term))
+  ## The phrase goes into a URL, so it has to be percent-encoded: an "&" would
+  ## otherwise open a new API parameter (the search would silently run on the
+  ## part before it) and the space this very line can produce out of an en dash
+  ## makes the URL illegal, which aborts the import with a connection error.
+  term <- URLencode(
+    gsub("–", " ", gsub("\\s", "_", term)),
+    reserved = TRUE
+  )
 
   result <- jsonlite::fromJSON(paste0(
     search_url,
@@ -757,8 +772,11 @@ wikiExtract <- function(df) {
   items <- gsub("\\s", "_", df$title)
   for (i in 1:length(items)) {
     if (df$selected[i]) {
-      title <- items[i]
-      # print(title)
+      ## Same reason as in wikiSearch(): a title is not URL-safe. Any page whose
+      ## name carries a non-ASCII character (Zürich, Café, Pokémon…) made the
+      ## API answer 400 Bad Request, and since one bad page stops the loop the
+      ## whole import came back empty.
+      title <- URLencode(items[i], reserved = TRUE)
       result <- jsonlite::fromJSON(paste0(
         "https://en.wikipedia.org/w/api.php?action=query&titles=",
         title,

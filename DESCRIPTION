@@ -1,6 +1,6 @@
 Package: tall
 Title: Text Analysis for All
-Version: 1.0.0
+Version: 1.0.1
 Authors@R: c(
     person(given = "Massimo", 
            family = "Aria",
@@ -33,7 +33,6 @@ Description: An R 'shiny' app designed for diverse text analysis tasks, offering
              'tall' features a comprehensive workflow, including data cleaning, preprocessing, statistical analysis, and visualization, all integrated for effective text analysis.
 License: MIT + file LICENSE
 Encoding: UTF-8
-RoxygenNote: 7.3.3
 URL: https://github.com/massimoaria/tall,
         https://massimoaria.github.io/tall-app/
 BugReports: https://github.com/massimoaria/tall/issues
@@ -51,8 +50,9 @@ Suggests: testthat (>= 3.0.0)
 Config/testthat/edition: 3
 LazyData: true
 LinkingTo: Rcpp
+Config/roxygen2/version: 8.1.0
 NeedsCompilation: yes
-Packaged: 2026-04-15 13:42:15 UTC; massimoaria
+Packaged: 2026-09-18 13:24:37 UTC; massimoaria
 Author: Massimo Aria [aut, cre, cph] (ORCID:
     <https://orcid.org/0000-0002-8517-9411>),
   Maria Spano [aut] (ORCID: <https://orcid.org/0000-0002-3103-2342>),
@@ -63,4 +63,4 @@ Author: Massimo Aria [aut, cre, cph] (ORCID:
     <https://orcid.org/0000-0002-8794-966X>)
 Maintainer: Massimo Aria <aria@unina.it>
 Repository: CRAN
-Date/Publication: 2026-04-15 14:20:02 UTC
+Date/Publication: 2026-09-18 13:50:02 UTC
